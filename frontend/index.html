@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeonScribe</title>
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <!-- SVG Icon Sprite -->
+    <div style="display:none" id="svg-icons"></div>
+
+    <div class="app-shell">
+        <!-- ── Sidebar ───────────────────────────────────────── -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <h1>NeonScribe</h1>
+                <div class="subtitle">Audio &harr; Text</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item active" data-tab="transcribe">
+                    <svg class="nav-icon"><use href="assets/icons.svg#icon-transcribe"/></svg>
+                    <span class="nav-label">Transcribe</span>
+                    <span class="nav-shortcut">Ctrl+1</span>
+                </div>
+                <div class="nav-item" data-tab="speak">
+                    <svg class="nav-icon"><use href="assets/icons.svg#icon-speak"/></svg>
+                    <span class="nav-label">Speak</span>
+                    <span class="nav-shortcut">Ctrl+2</span>
+                </div>
+                <div class="nav-item" data-tab="models">
+                    <svg class="nav-icon"><use href="assets/icons.svg#icon-models"/></svg>
+                    <span class="nav-label">Models</span>
+                    <span class="nav-shortcut">Ctrl+3</span>
+                </div>
+                <div class="nav-item" data-tab="settings">
+                    <svg class="nav-icon"><use href="assets/icons.svg#icon-settings"/></svg>
+                    <span class="nav-label">Settings</span>
+                    <span class="nav-shortcut">Ctrl+4</span>
+                </div>
+                <div class="nav-item" data-tab="history">
+                    <svg class="nav-icon"><use href="assets/icons.svg#icon-history"/></svg>
+                    <span class="nav-label">History</span>
+                    <span class="nav-shortcut">Ctrl+5</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                NeonScribe v1.0 &mdash; Offline AI
+            </div>
+        </aside>
+
+        <!-- ── Main Content ──────────────────────────────────── -->
+        <main class="main-content">
+            <div class="page-container">
+
+                <!-- ═══ TRANSCRIBE PAGE ══════════════════════════ -->
+                <section id="page-transcribe" class="page active">
+                    <div class="page-header">
+                        <h2>Transcribe</h2>
+                        <p>Convert audio files to text, SRT, or VTT subtitles using AI speech recognition.</p>
+                    </div>
+
+                    <div class="glass-panel" style="margin-bottom:20px;">
+                        <div class="form-group">
+                            <label class="form-label">Audio File</label>
+                            <div class="file-picker">
+                                <div class="file-picker-display">Select an audio/video file (MP3, MP4, WAV, M4A, OGG...)...</div>
+                                <button class="btn btn-secondary pick-file-btn">Browse</button>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Output Format</label>
+                                <select id="transcribe-format" class="form-select">
+                                    <option value="srt">SRT (Subtitles)</option>
+                                    <option value="vtt">VTT (WebVTT)</option>
+                                    <option value="txt">TXT (Plain Text)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">ASR Model</label>
+                                <select id="transcribe-model" class="form-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Language</label>
+                                <select id="transcribe-lang" class="form-select">
+                                    <option value="auto">Auto-detect</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Options -->
+                        <div class="collapsible">
+                            <div class="collapsible-header">
+                                <span class="collapsible-arrow">&#9654;</span>
+                                Advanced Options
+                            </div>
+                            <div class="collapsible-body">
+                                <div class="form-row" style="padding-top:12px;">
+                                    <div class="form-group">
+                                        <label class="form-label">Beam Size</label>
+                                        <input type="number" class="form-input" data-option="beam_size" value="5" min="1" max="10">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Temperature</label>
+                                        <input type="number" class="form-input" data-option="temperature" value="0" min="0" max="1" step="0.1">
+                                    </div>
+                                    <div class="form-group" style="display:flex;align-items:center;gap:10px;padding-top:20px;">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" data-option="word_timestamps" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <span style="font-size:12px;color:var(--text-secondary);">Word Timestamps</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Initial Prompt</label>
+                                    <input type="text" class="form-input" data-option="initial_prompt" placeholder="Optional context prompt...">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:10px;margin-top:16px;">
+                            <button id="transcribe-start" class="btn btn-primary">
+                                <svg style="width:16px;height:16px;"><use href="assets/icons.svg#icon-transcribe"/></svg>
+                                Start Transcription
+                            </button>
+                            <button id="transcribe-cancel" class="btn btn-danger">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Progress -->
+                    <div class="glass-panel glass-panel-sm progress-container">
+                        <div class="progress-header">
+                            <span class="progress-stage">Preparing...</span>
+                            <span class="progress-percent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:0%"></div>
+                        </div>
+                        <div class="log-viewer" style="margin-top:12px;"></div>
+                    </div>
+
+                    <!-- Result Viewer -->
+                    <div id="transcribe-result" class="glass-panel result-viewer" style="display:none;">
+                        <div class="result-header">
+                            <h3 class="result-title">Transcription Result</h3>
+                            <div class="result-actions">
+                                <button id="transcribe-copy" class="btn btn-secondary btn-sm">
+                                    <svg style="width:14px;height:14px;"><use href="assets/icons.svg#icon-copy"/></svg>
+                                    Copy
+                                </button>
+                                <button id="transcribe-save" class="btn btn-primary btn-sm">
+                                    <svg style="width:14px;height:14px;"><use href="assets/icons.svg#icon-save"/></svg>
+                                    Save As...
+                                </button>
+                            </div>
+                        </div>
+                        <pre id="transcribe-result-text" class="result-text-display"></pre>
+                    </div>
+                </section>
+
+                <!-- ═══ SPEAK PAGE ═══════════════════════════════ -->
+                <section id="page-speak" class="page">
+                    <div class="page-header">
+                        <h2>Speak</h2>
+                        <p>Convert text, SRT, or VTT files to natural-sounding MP3 audio using AI text-to-speech.</p>
+                    </div>
+
+                    <div class="glass-panel" style="margin-bottom:20px;">
+                        <div class="form-group">
+                            <label class="form-label">Text File</label>
+                            <div class="file-picker">
+                                <div class="file-picker-display">Select a text file (TXT, SRT, VTT)...</div>
+                                <button class="btn btn-secondary pick-file-btn">Browse</button>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">TTS Model</label>
+                                <select id="speak-model" class="form-select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Voice</label>
+                                <select id="speak-voice" class="form-select">
+                                    <option value="">Default Voice</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Speed: <span id="speak-speed-val">1.0x</span></label>
+                                <input id="speak-speed" type="range" class="range-slider" data-option="speed" min="0.5" max="2.0" step="0.1" value="1.0">
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:10px;margin-top:16px;">
+                            <button id="speak-start" class="btn btn-primary">
+                                <svg style="width:16px;height:16px;"><use href="assets/icons.svg#icon-speak"/></svg>
+                                Start Synthesis
+                            </button>
+                            <button id="speak-cancel" class="btn btn-danger">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Progress -->
+                    <div class="glass-panel glass-panel-sm progress-container">
+                        <div class="progress-header">
+                            <span class="progress-stage">Preparing...</span>
+                            <span class="progress-percent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width:0%"></div>
+                        </div>
+                        <div class="log-viewer" style="margin-top:12px;"></div>
+                    </div>
+
+                    <!-- Result Viewer -->
+                    <div id="speak-result" class="glass-panel result-viewer" style="display:none;">
+                        <div class="result-header">
+                            <h3 class="result-title">Synthesis Result</h3>
+                            <div class="result-actions">
+                                <button id="speak-save" class="btn btn-primary btn-sm">
+                                    <svg style="width:14px;height:14px;"><use href="assets/icons.svg#icon-save"/></svg>
+                                    Save As...
+                                </button>
+                            </div>
+                        </div>
+                        <audio id="speak-result-audio" class="result-audio-player" controls></audio>
+                        <div id="speak-result-info" class="result-info"></div>
+                    </div>
+                </section>
+
+                <!-- ═══ MODELS PAGE ══════════════════════════════ -->
+                <section id="page-models" class="page">
+                    <div class="page-header">
+                        <h2>Models</h2>
+                        <p>Download, install, and manage AI models for speech recognition and text-to-speech.</p>
+                    </div>
+
+                    <h3 class="section-title">Speech Recognition (ASR)</h3>
+                    <div id="asr-model-grid" class="model-grid" style="margin-bottom:28px;"></div>
+
+                    <h3 class="section-title">Text-to-Speech (TTS)</h3>
+                    <div id="tts-model-grid" class="model-grid"></div>
+                </section>
+
+                <!-- ═══ SETTINGS PAGE ════════════════════════════ -->
+                <section id="page-settings" class="page">
+                    <div class="page-header">
+                        <h2>Settings</h2>
+                        <p>Configure output paths, FFmpeg, GPU, and default processing options.</p>
+                    </div>
+
+                    <div class="glass-panel" style="margin-bottom:20px;">
+                        <h3 class="section-title">Paths</h3>
+
+                        <div class="form-group">
+                            <label class="form-label">Output Folder</label>
+                            <div class="file-picker">
+                                <div class="file-picker-display" id="settings-output-dir">(default)</div>
+                                <button class="btn btn-secondary btn-sm" id="settings-output-dir-btn">Browse</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">FFmpeg Path</label>
+                            <div class="file-picker">
+                                <div class="file-picker-display" id="settings-ffmpeg-path">(auto-detect)</div>
+                                <button class="btn btn-secondary btn-sm" id="settings-ffmpeg-btn">Browse</button>
+                            </div>
+                            <div class="form-hint" id="settings-ffmpeg-status">Checking...</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel" style="margin-bottom:20px;">
+                        <h3 class="section-title">GPU &amp; Performance</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Device</label>
+                                <select id="settings-device" class="form-select">
+                                    <option value="cpu">Detecting...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Precision</label>
+                                <select id="settings-precision" class="form-select">
+                                    <option value="fp16">FP16 (Recommended for CUDA)</option>
+                                    <option value="bf16">BF16 (For Qwen models / CUDA)</option>
+                                    <option value="fp32">FP32 (MPS / CPU / Max compatibility)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Default Beam Size</label>
+                                <input id="settings-beam-size" type="number" class="form-input" value="5" min="1" max="10">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Default Batch Size</label>
+                                <input id="settings-batch-size" type="number" class="form-input" value="16" min="1" max="64">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="settings-reset" class="btn btn-danger btn-sm">Reset to Defaults</button>
+                </section>
+
+                <!-- ═══ HISTORY PAGE ═════════════════════════════ -->
+                <section id="page-history" class="page">
+                    <div class="page-header">
+                        <h2>History</h2>
+                        <p>View past transcription and synthesis jobs.</p>
+                    </div>
+
+                    <div class="glass-panel">
+                        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+                            <button id="history-clear" class="btn btn-danger btn-sm">Clear History</button>
+                        </div>
+
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Input</th>
+                                    <th>Format</th>
+                                    <th>Model</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-tbody"></tbody>
+                        </table>
+
+                        <div class="empty-state" style="display:none;">
+                            <div class="empty-state-icon">&#128196;</div>
+                            <div class="empty-state-text">No jobs yet. Start a transcription or synthesis to see history here.</div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- ── Status Bar ────────────────────────────────── -->
+            <footer class="statusbar">
+                <div class="statusbar-item">
+                    <span class="statusbar-dot" id="status-gpu-dot"></span>
+                    <span id="status-gpu">Checking GPU...</span>
+                </div>
+                <div class="statusbar-item">
+                    <span class="statusbar-dot inactive" id="status-ffmpeg-dot"></span>
+                    <span id="status-ffmpeg">FFmpeg...</span>
+                </div>
+                <div class="statusbar-spacer"></div>
+                <div class="statusbar-item" id="status-job"></div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- ── Toast Container ───────────────────────────────────── -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ── Modal ─────────────────────────────────────────────── -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-title">Confirm</div>
+            <div class="modal-body">Are you sure?</div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary modal-cancel">Cancel</button>
+                <button class="btn btn-primary modal-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Scripts ───────────────────────────────────────────── -->
+    <script src="js/bridge.js"></script>
+    <script src="js/transcribe.js"></script>
+    <script src="js/speak.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

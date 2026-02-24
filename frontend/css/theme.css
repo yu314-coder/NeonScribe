@@ -1,0 +1,97 @@
+/* NeonScribe — Neon Dark Theme */
+
+:root {
+    /* Base */
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #0e0e18;
+    --bg-panel: rgba(15, 15, 30, 0.82);
+    --bg-panel-solid: #10101e;
+    --bg-input: rgba(12, 12, 25, 0.9);
+    --bg-hover: rgba(255, 255, 255, 0.04);
+
+    /* Neon Accents */
+    --neon-blue: #00d4ff;
+    --neon-purple: #b44dff;
+    --neon-green: #00ff88;
+    --neon-pink: #ff2d8a;
+    --neon-orange: #ff8c00;
+    --neon-cyan: #00e5ff;
+
+    /* Text */
+    --text-primary: #e8e8f0;
+    --text-secondary: #9898b0;
+    --text-muted: #606078;
+    --text-accent: var(--neon-blue);
+
+    /* Borders */
+    --border-color: rgba(255, 255, 255, 0.06);
+    --border-glow: rgba(0, 212, 255, 0.15);
+
+    /* Status */
+    --status-success: #00ff88;
+    --status-error: #ff4466;
+    --status-warning: #ffaa00;
+    --status-info: #00d4ff;
+
+    /* Sizing */
+    --sidebar-width: 220px;
+    --sidebar-collapsed: 60px;
+    --statusbar-height: 36px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+
+    /* Shadows */
+    --shadow-glow: 0 0 20px rgba(0, 212, 255, 0.08);
+    --shadow-panel: 0 4px 24px rgba(0, 0, 0, 0.4);
+
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+    --transition-slow: 400ms ease;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* Selection */
+::selection {
+    background: rgba(0, 212, 255, 0.25);
+    color: #fff;
+}
+
+/* Focus */
+:focus-visible {
+    outline: 2px solid var(--neon-blue);
+    outline-offset: 2px;
+}
